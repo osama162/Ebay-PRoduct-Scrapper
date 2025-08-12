@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eBay Image Downloader</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        font-weight: 300;
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .input-section {
+        margin-bottom: 30px;
+      }
+
+      .input-section label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .url-input {
+        width: 100%;
+        min-height: 120px;
+        padding: 15px;
+        border: 2px solid #e1e5e9;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        transition: border-color 0.3s ease;
+      }
+
+      .url-input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        width: 100%;
+        margin-top: 20px;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status-section {
+        margin-top: 30px;
+        display: none;
+      }
+
+      .progress-container {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e1e5e9;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 10px 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .status-text {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .download-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        display: none;
+      }
+
+      .download-btn:hover {
+        background: #218838;
+      }
+
+      .download-buttons {
+        margin-bottom: 15px;
+      }
+
+      .download-buttons .download-btn {
+        display: inline-block;
+        margin: 5px;
+        padding: 8px 15px;
+        font-size: 12px;
+        background: #007bff;
+      }
+
+      .download-buttons .download-btn:hover {
+        background: #0056b3;
+      }
+
+      .download-all-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        display: none;
+      }
+
+      .download-all-btn:hover {
+        background: #218838;
+      }
+
+      .image-preview-section {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .image-preview-section h4 {
+        margin: 0 0 15px 0;
+        color: #333;
+        font-size: 18px;
+      }
+
+      .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .preview-item {
+        background: white;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: transform 0.2s ease;
+        position: relative;
+      }
+
+      .preview-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .preview-item img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-bottom: 8px;
+      }
+
+      .preview-item .image-name {
+        font-size: 12px;
+        color: #666;
+        word-break: break-word;
+        line-height: 1.3;
+      }
+
+      .preview-item .image-status {
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 10px;
+        margin-top: 5px;
+        display: inline-block;
+      }
+
+      .preview-item .status-success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .preview-item .status-failed {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .preview-item .status-processing {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .preview-item .delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s ease;
+        opacity: 0.8;
+      }
+
+      .preview-item .delete-btn:hover {
+        background: #c82333;
+        opacity: 1;
+      }
+
+      .preview-item:hover .delete-btn {
+        opacity: 1;
+      }
+
+      .error {
+        color: #dc3545;
+        background: #f8d7da;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        display: none;
+      }
+
+      .success {
+        color: #155724;
+        background: #d4edda;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        display: none;
+      }
+
+      .example-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      .example-section h3 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .example-section p {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .wordpress-section {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 2px solid #e1e5e9;
+      }
+
+      .wordpress-section h3 {
+        color: #333;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .product-search {
+        margin-bottom: 20px;
+      }
+
+      .product-search input {
+        margin-bottom: 15px;
+        min-height: 50px;
+      }
+
+      .search-results {
+        margin: 20px 0;
+      }
+
+      .search-results h4 {
+        color: #333;
+        margin-bottom: 15px;
+      }
+
+      .product-item {
+        background: white;
+        border: 1px solid #e1e5e9;
+        border-radius: 6px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: border-color 0.3s ease;
+      }
+
+      .product-item:hover {
+        border-color: #667eea;
+      }
+
+      .product-item.selected {
+        border-color: #28a745;
+        background: #f8fff9;
+      }
+
+      .product-item h5 {
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .product-item .sku {
+        color: #666;
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .product-item .status {
+        color: #28a745;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .product-item img {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-right: 15px;
+        float: left;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          margin: 10px;
+          border-radius: 10px;
+        }
+        .content {
+          padding: 20px;
+        }
+        .header {
+          padding: 20px;
+        }
+        .header h1 {
+          font-size: 2em;
+        }
+      }
+      /* ChromeDriver Status Styles */
+
+      .text-success {
+        color: #28a745 !important;
+        font-weight: 600;
+      }
+
+      .text-warning {
+        color: #ffc107 !important;
+        font-weight: 600;
+      }
+
+      .version-info {
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 eBay Image Downloader</h1>
+        <p>
+          Download images from eBay listings and upload to WordPress/WooCommerce
+        </p>
+      </div>
+
+      <div class="content">
+        <!-- eBay Product Scraping Section -->
+        <div class="input-section">
+          <label for="ebayProductUrl">Enter eBay Product URL:</label>
+          <input
+            type="url"
+            id="ebayProductUrl"
+            class="url-input"
+            placeholder="https://www.ebay.co.uk/itm/example-product or https://www.ebay.com/itm/example-product"
+            style="min-height: 50px; resize: none"
+          />
+          <button
+            id="scrapeEbayBtn"
+            class="button"
+            style="background: #17a2b8; margin-bottom: 20px"
+          >
+            🔍 Scrape eBay Product
+          </button>
+
+          <div
+            id="scrapedProductInfo"
+            style="
+              display: none;
+              background: #e3f2fd;
+              padding: 20px;
+              border-radius: 8px;
+              margin: 20px 0;
+              border-left: 4px solid #2196f3;
+            "
+          >
+            <h4 style="margin: 0 0 15px 0; color: #1976d2">
+              📋 Scraped Product Information
+            </h4>
+            <div id="productNameDisplay" style="margin-bottom: 10px"></div>
+            <div
+              id="productDescriptionDisplay"
+              style="margin-bottom: 15px; color: #666"
+            ></div>
+            <div
+              id="imageCountDisplay"
+              style="font-weight: 600; color: #1976d2"
+            ></div>
+
+            <!-- Debug Section -->
+            <div
+              id="debugSection"
+              style="
+                background: #fff3cd;
+                border: 1px solid #ffeaa7;
+                border-radius: 5px;
+                padding: 15px;
+                margin: 15px 0;
+                font-family: monospace;
+                font-size: 12px;
+                max-height: 200px;
+                overflow-y: auto;
+                display: none;
+              "
+            >
+              <h5 style="margin: 0 0 10px 0; color: #856404">
+                🐛 Debug Information
+              </h5>
+              <button
+                id="toggleDebugBtn"
+                style="
+                  background: #856404;
+                  color: white;
+                  border: none;
+                  padding: 5px 10px;
+                  border-radius: 3px;
+                  font-size: 11px;
+                  cursor: pointer;
+                  margin-bottom: 10px;
+                  margin-right: 10px;
+                "
+              >
+                Hide Debug
+              </button>
+              <button
+                id="clearDebugBtn"
+                style="
+                  background: #dc3545;
+                  color: white;
+                  border: none;
+                  padding: 5px 10px;
+                  border-radius: 3px;
+                  font-size: 11px;
+                  cursor: pointer;
+                  margin-bottom: 10px;
+                "
+              >
+                Clear Debug Files
+              </button>
+              <button
+                id="cleanupChromeBtn"
+                style="
+                  background: #17a2b8;
+                  color: white;
+                  border: none;
+                  padding: 5px 10px;
+                  border-radius: 3px;
+                  font-size: 11px;
+                  cursor: pointer;
+                  margin-bottom: 10px;
+                  margin-left: 5px;
+                "
+              >
+                Cleanup Chrome
+              </button>
+
+              <!-- ChromeDriver Status and Update Section -->
+              <div
+                style="
+                  margin-top: 10px;
+                  padding: 10px;
+                  background: #f8f9fa;
+                  border-radius: 5px;
+                  border: 1px solid #dee2e6;
+                "
+              >
+                <h5 style="margin: 0 0 10px 0; color: #495057">
+                  🔧 ChromeDriver Status
+                </h5>
+                <div
+                  id="chromeDriverStatus"
+                  style="margin-bottom: 10px; font-size: 12px"
+                >
+                  <em>Checking ChromeDriver version...</em>
+                </div>
+                <button
+                  id="updateChromeDriverBtn"
+                  style="
+                    background: #ffc107;
+                    color: #212529;
+                    border: none;
+                    padding: 5px 10px;
+                    border-radius: 3px;
+                    font-size: 11px;
+                    cursor: pointer;
+                    display: none;
+                  "
+                >
+                  🔄 Update ChromeDriver
+                </button>
+              </div>
+
+              <div id="debugOutput"></div>
+            </div>
+
+            <button
+              id="downloadScrapedImagesBtn"
+              class="button"
+              style="background: #28a745; margin-top: 15px"
+            >
+              📥 Download Scraped Images
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Image URLs Section -->
+        <div
+          class="input-section"
+          style="border-top: 2px solid #e1e5e9; padding-top: 30px"
+        >
+          <label for="imageUrls"
+            >Or Enter Image URLs Manually (one per line):</label
+          >
+          <textarea
+            id="imageUrls"
+            class="url-input"
+            placeholder="https://i.ebayimg.com/images/g/example1.jpg&#10;https://i.ebayimg.com/images/g/example2.jpg&#10;https://i.ebayimg.com/images/g/example3.jpg"
+          ></textarea>
+          <button id="downloadBtn" class="button">
+            📥 Download Manual Images
+          </button>
+        </div>
+
+        <div class="error" id="errorMsg"></div>
+        <div class="success" id="successMsg"></div>
+
+        <div class="status-section" id="statusSection">
+          <div class="progress-container">
+            <div class="status-text" id="statusText">Processing...</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressDetails">0 of 0 images processed</div>
+          </div>
+          <div id="downloadButtons" class="download-buttons">
+            <!-- Individual download buttons will be added here -->
+          </div>
+
+          <!-- Image Preview Section -->
+          <div
+            class="image-preview-section"
+            id="imagePreviewSection"
+            style="display: none"
+          >
+            <h4>🖼️ Image Preview</h4>
+            <div class="preview-grid" id="previewGrid"></div>
+          </div>
+
+          <button id="downloadAllBtn" class="download-all-btn">
+            Download All as ZIP
+          </button>
+
+          <!-- Clear All Button -->
+          <button
+            id="clearAllBtn"
+            class="button"
+            style="background: #dc3545; margin-top: 10px; margin-left: 10px"
+          >
+            🗑️ Clear All Images
+          </button>
+
+          <!-- WordPress Integration Section -->
+          <div
+            class="wordpress-section"
+            id="wordpressSection"
+            style="display: none"
+          >
+            <h3>🚀 Upload to WordPress</h3>
+            <div class="product-search">
+              <!-- Image Status Display -->
+              <div
+                id="imageStatusDisplay"
+                style="
+                  background: #e3f2fd;
+                  padding: 15px;
+                  border-radius: 8px;
+                  margin-bottom: 20px;
+                  border-left: 4px solid #2196f3;
+                  display: none;
+                "
+              >
+                <h4 style="margin: 0 0 10px 0; color: #1976d2">
+                  📁 Downloaded Images Status
+                </h4>
+                <div
+                  id="imageCountInfo"
+                  style="font-weight: 600; color: #1976d2"
+                ></div>
+                <button
+                  id="refreshImagesBtn"
+                  style="
+                    background: #2196f3;
+                    color: white;
+                    border: none;
+                    padding: 8px 15px;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    cursor: pointer;
+                    margin-top: 10px;
+                  "
+                >
+                  🔄 Refresh Image List
+                </button>
+              </div>
+
+              <input
+                type="text"
+                id="productTitleInput"
+                placeholder="Start typing product name to search..."
+                class="url-input"
+                autocomplete="off"
+              />
+              <div
+                id="searchResults"
+                class="search-results"
+                style="display: none"
+              >
+                <h4>Matching Products:</h4>
+                <div id="productsList"></div>
+              </div>
+              <textarea
+                id="productDescriptionInput"
+                placeholder="Enter product description (optional)..."
+                class="url-input"
+                style="
+                  margin-top: 10px;
+                  min-height: 80px;
+                  resize: vertical;
+                  font-family: inherit;
+                "
+              ></textarea>
+              <button
+                id="uploadToWordPressBtn"
+                class="button"
+                style="background: #28a745; margin-top: 10px"
+              >
+                📤 Upload Images to WordPress
+              </button>
+            </div>
+
+            <div
+              class="search-info"
+              style="
+                margin-top: 15px;
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 5px;
+              "
+            >
+              <p><strong>How it works:</strong></p>
+              <ul style="margin: 10px 0; padding-left: 20px">
+                <li>
+                  <strong>Step 1:</strong> Paste image URLs → App downloads all
+                  images
+                </li>
+                <li>
+                  <strong>Step 2:</strong> Enter product title & description
+                  (optional)
+                </li>
+                <li>
+                  <strong>Step 3:</strong> Click upload → Images get uploaded
+                  with proper alt text & captions
+                </li>
+                <li>
+                  <strong>Step 4:</strong> WooCommerce product gets updated with
+                  new images & description
+                </li>
+                <li>
+                  <strong>Step 5:</strong> Downloaded images are automatically
+                  cleaned up
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-section">
+          <h3>🚀 New Automated Features:</h3>
+          <p><strong>Option 1 - Auto-scrape eBay Product:</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px">
+            <li>
+              1. Paste an eBay product URL (e.g.,
+              https://www.ebay.co.uk/itm/product-id or
+              https://www.ebay.com/itm/product-id)
+            </li>
+            <li>
+              2. Click "Scrape eBay Product" to automatically extract images,
+              name, and description
+            </li>
+            <li>
+              3. Click "Download Scraped Images" to download the found images
+            </li>
+            <li>
+              4. Product name and description are automatically filled for
+              WordPress search
+            </li>
+            <li>
+              5. Images are automatically detected and ready for WordPress
+              upload
+            </li>
+          </ul>
+
+          <p><strong>Option 2 - Manual Image URLs:</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px">
+            <li>
+              1. Copy image URLs from eBay listings (right-click on image → Copy
+              image address)
+            </li>
+            <li>2. Paste each URL on a separate line in the text area</li>
+            <li>
+              3. Click "Download Manual Images" to start the download process
+            </li>
+            <li>
+              4. Images are automatically detected and ready for WordPress
+              upload
+            </li>
+          </ul>
+
+          <p><strong>WordPress Integration:</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px">
+            <li>
+              • Automatically searches for matching products in your WooCommerce
+              store by product name
+            </li>
+            <li>• Updates product images and descriptions</li>
+            <li>• Works with any downloaded images (no job ID required)</li>
+            <li>• Cleans up downloaded files after successful upload</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentJobId = null;
+      let statusInterval = null;
+      let scrapedProductInfo = null;
+
+      // Initialize scrapedProductInfo as an empty object if it's undefined
+      if (typeof scrapedProductInfo === "undefined") {
+        scrapedProductInfo = null;
+      }
+
+      // eBay Product Scraping
+      document
+        .getElementById("scrapeEbayBtn")
+        .addEventListener("click", async function () {
+          const productUrl = document
+            .getElementById("ebayProductUrl")
+            .value.trim();
+
+          if (!productUrl) {
+            showError("Please enter an eBay product URL");
+            return;
+          }
+
+          if (
+            !productUrl.includes("ebay.com") &&
+            !productUrl.includes("ebay.co.uk")
+          ) {
+            showError(
+              "Please enter a valid eBay product URL (ebay.com, ebay.co.uk, etc.)"
+            );
+            return;
+          }
+
+          // Show loading state
+          this.disabled = true;
+          this.textContent = "🔍 Scraping...";
+
+          try {
+            const response = await fetch("/scrape-ebay", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                product_url: productUrl,
+              }),
+            });
+
+            // Check if response is ok before trying to parse JSON
+            if (!response.ok) {
+              throw new Error(
+                `HTTP ${response.status}: ${response.statusText}`
+              );
+            }
+
+            let data;
+            try {
+              data = await response.json();
+            } catch (parseError) {
+              console.error("Failed to parse response as JSON:", parseError);
+              console.error("Response text:", await response.text());
+              showError("Server returned invalid response format");
+              return;
+            }
+
+            console.log("API Response:", data); // Debug logging
+            console.log("Response status:", response.status);
+            console.log(
+              "Response headers:",
+              Object.fromEntries(response.headers.entries())
+            );
+            console.log("Response structure check:", {
+              hasSuccess: "success" in data,
+              hasImages: "images" in data,
+              hasName: "name" in data,
+              imagesType: typeof data.images,
+              imagesLength: Array.isArray(data.images)
+                ? data.images.length
+                : "not array",
+            });
+
+            if (response.ok && data.success) {
+              // Validate that the required fields exist
+              if (!data.images || !Array.isArray(data.images)) {
+                console.error(
+                  "API returned success but no images array:",
+                  data
+                );
+                showError("Server returned success but no images found");
+                return;
+              }
+
+              // Additional validation
+              if (data.images.length === 0) {
+                console.warn("API returned empty images array:", data);
+                showWarning("No images found for this product");
+              }
+
+              // Create product info object from the response data
+              const productInfo = {
+                name: data.name || "Unknown Product",
+                description: data.description || "",
+                images: data.images,
+                debug_info: data.debug_info || "",
+              };
+
+              console.log("Created productInfo object:", productInfo);
+              scrapedProductInfo = productInfo;
+              displayScrapedProductInfo(productInfo);
+
+              // Check if name exists before accessing
+              if (data.name) {
+                showSuccess(`Successfully scraped product: ${data.name}`);
+              } else {
+                showSuccess("Successfully scraped product information");
+              }
+            } else {
+              showError(data.error || "Failed to scrape eBay product");
+            }
+          } catch (error) {
+            showError("Network error: " + error.message);
+          } finally {
+            // Reset button
+            this.disabled = false;
+            this.textContent = "🔍 Scrape eBay Product";
+          }
+        });
+
+      // Download scraped images
+      document
+        .getElementById("downloadScrapedImagesBtn")
+        .addEventListener("click", function () {
+          try {
+            if (!scrapedProductInfo) {
+              showError(
+                "No product information available. Please scrape a product first."
+              );
+              return;
+            }
+
+            if (
+              !scrapedProductInfo.images ||
+              !Array.isArray(scrapedProductInfo.images)
+            ) {
+              showError("No images found in product information.");
+              return;
+            }
+
+            if (scrapedProductInfo.images.length === 0) {
+              showError("No images available for download.");
+              return;
+            }
+
+            startDownload(scrapedProductInfo.images, scrapedProductInfo);
+          } catch (error) {
+            console.error("Error in download scraped images:", error);
+            showError("Error starting download: " + error.message);
+          }
+        });
+
+      // Manual image download
+      document
+        .getElementById("downloadBtn")
+        .addEventListener("click", function () {
+          const imageUrlsText = document
+            .getElementById("imageUrls")
+            .value.trim();
+
+          if (!imageUrlsText) {
+            showError("Please enter image URLs");
+            return;
+          }
+
+          // Split URLs by newlines and filter out empty lines
+          const urls = imageUrlsText.split("\n").filter((url) => url.trim());
+
+          if (urls.length === 0) {
+            showError("Please enter at least one valid image URL");
+            return;
+          }
+
+          // Validate URLs
+          const validUrls = urls.filter((url) => {
+            const trimmed = url.trim();
+            return (
+              trimmed.startsWith("http") &&
+              (trimmed.includes(".jpg") ||
+                trimmed.includes(".jpeg") ||
+                trimmed.includes(".png") ||
+                trimmed.includes(".webp"))
+            );
+          });
+
+          if (validUrls.length === 0) {
+            showError(
+              "Please enter valid image URLs (must start with http and end with image extension)"
+            );
+            return;
+          }
+
+          if (validUrls.length !== urls.length) {
+            showWarning(
+              `Warning: ${
+                urls.length - validUrls.length
+              } invalid URLs were ignored`
+            );
+          }
+
+          // Start download
+          startDownload(validUrls);
+        });
+
+      function startStatusPolling() {
+        if (statusInterval) {
+          clearInterval(statusInterval);
+        }
+
+        statusInterval = setInterval(async () => {
+          if (!currentJobId) return;
+
+          try {
+            const response = await fetch(`/status/${currentJobId}`);
+            const status = await response.json();
+
+            if (response.ok) {
+              updateProgress(status);
+
+              if (status.status === "completed") {
+                clearInterval(statusInterval);
+                showDownloadButtons();
+              } else if (status.status === "failed") {
+                clearInterval(statusInterval);
+                showError("Download failed");
+              }
+            } else {
+              clearInterval(statusInterval);
+              showError("Failed to get download status");
+            }
+          } catch (error) {
+            clearInterval(statusInterval);
+            showError("Error checking status: " + error.message);
+          }
+        }, 5000); // Increased to 5000ms (5 seconds) to further reduce API calls
+      }
+
+      function updateProgress(status) {
+        const progressFill = document.getElementById("progressFill");
+        const progressDetails = document.getElementById("progressDetails");
+        const statusText = document.getElementById("statusText");
+
+        const progress = status.progress || 0;
+        progressFill.style.width = progress + "%";
+
+        statusText.textContent = `Processing: ${status.completed} completed, ${status.failed} failed`;
+        progressDetails.textContent = `${status.completed + status.failed} of ${
+          status.total
+        } images processed`;
+
+        // Update image preview status if we have individual image status
+        if (status.image_statuses && Array.isArray(status.image_statuses)) {
+          status.image_statuses.forEach((imageStatus, index) => {
+            updateImagePreviewStatus(
+              index,
+              imageStatus.status,
+              imageStatus.message
+            );
+          });
+        }
+      }
+
+      function showStatus() {
+        document.getElementById("statusSection").style.display = "block";
+      }
+
+      function displayScrapedProductInfo(productInfo) {
+        try {
+          // Validate that productInfo exists and is an object
+          if (!productInfo || typeof productInfo !== "object") {
+            console.error("Invalid productInfo received:", productInfo);
+            showError("Invalid product information received from server");
+            return;
+          }
+
+          // Validate that all required DOM elements exist
+          const scrapedInfoDiv = document.getElementById("scrapedProductInfo");
+          const productNameDisplay =
+            document.getElementById("productNameDisplay");
+          const productDescriptionDisplay = document.getElementById(
+            "productDescriptionDisplay"
+          );
+          const imageCountDisplay =
+            document.getElementById("imageCountDisplay");
+          const debugSection = document.getElementById("debugSection");
+          const debugOutput = document.getElementById("debugOutput");
+
+          if (
+            !scrapedInfoDiv ||
+            !productNameDisplay ||
+            !productDescriptionDisplay ||
+            !imageCountDisplay
+          ) {
+            console.error("Required DOM elements not found");
+            showError("Page elements not found. Please refresh the page.");
+            return;
+          }
+
+          // Display product name
+          productNameDisplay.innerHTML = `<strong>Product Name:</strong> ${
+            productInfo.name || "N/A"
+          }`;
+
+          // Display product description (truncated if too long)
+          const description =
+            productInfo.description || "No description available";
+          const truncatedDesc =
+            description.length > 200
+              ? description.substring(0, 200) + "..."
+              : description;
+          productDescriptionDisplay.innerHTML = `<strong>Description:</strong> ${truncatedDesc}`;
+
+          // Display image count
+          const imageCount = productInfo.images ? productInfo.images.length : 0;
+          imageCountDisplay.innerHTML = `<strong>Images Found:</strong> ${imageCount} image${
+            imageCount !== 1 ? "s" : ""
+          }`;
+
+          // Show debug information if available
+          if (productInfo.debug_info) {
+            debugOutput.innerHTML = productInfo.debug_info.replace(
+              /\n/g,
+              "<br>"
+            );
+            debugSection.style.display = "block";
+          } else {
+            debugSection.style.display = "none";
+          }
+
+          // Show the scraped info section
+          scrapedInfoDiv.style.display = "block";
+
+          // Auto-fill the product title input for WordPress search
+          if (productInfo.name) {
+            document.getElementById("productTitleInput").value =
+              productInfo.name;
+          }
+
+          // Auto-fill the product description input
+          if (productInfo.description) {
+            document.getElementById("productDescriptionInput").value =
+              productInfo.description;
+          }
+        } catch (error) {
+          console.error("Error in displayScrapedProductInfo:", error);
+          showError("Error displaying product information: " + error.message);
+        }
+      }
+
+      // Global error handler to catch any unhandled errors
+      window.addEventListener("error", function (event) {
+        console.error("Global error caught:", {
+          message: event.message,
+          filename: event.filename,
+          lineno: event.lineno,
+          colno: event.colno,
+          error: event.error,
+        });
+
+        // Try to show error to user if possible
+        try {
+          if (typeof showError === "function") {
+            showError("An unexpected error occurred: " + event.message);
+          } else {
+            alert("An unexpected error occurred: " + event.message);
+          }
+        } catch (fallbackError) {
+          console.error("Even error display failed:", fallbackError);
+        }
+      });
+
+      // Global promise rejection handler
+      window.addEventListener("unhandledrejection", function (event) {
+        console.error("Unhandled promise rejection:", {
+          reason: event.reason,
+          promise: event.promise,
+        });
+
+        // Try to show error to user if possible
+        try {
+          if (typeof showError === "function") {
+            showError(
+              "An unexpected error occurred: " +
+                (event.reason?.message || "Unknown error")
+            );
+          } else {
+            alert(
+              "An unexpected error occurred: " +
+                (event.reason?.message || "Unknown error")
+            );
+          }
+        } catch (fallbackError) {
+          console.error("Even error display failed:", fallbackError);
+        }
+      });
+
+      // Debug section toggle functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const toggleDebugBtn = document.getElementById("toggleDebugBtn");
+        const debugSection = document.getElementById("debugSection");
+        const debugOutput = document.getElementById("debugOutput");
+
+        if (toggleDebugBtn) {
+          toggleDebugBtn.addEventListener("click", function () {
+            if (debugOutput.style.display === "none") {
+              debugOutput.style.display = "block";
+              this.textContent = "Hide Debug";
+            } else {
+              debugOutput.style.display = "none";
+              this.textContent = "Show Debug";
+            }
+          });
+        }
+      });
+
+      function startDownload(imageUrls, productInfo = null) {
+        try {
+          // Validate input parameters
+          if (!imageUrls || !Array.isArray(imageUrls)) {
+            throw new Error("Invalid imageUrls parameter. Expected an array.");
+          }
+
+          if (imageUrls.length === 0) {
+            throw new Error("No image URLs provided.");
+          }
+
+          // Show loading state
+          const downloadBtn = document.getElementById("downloadBtn");
+          const scrapeBtn = document.getElementById("scrapeEbayBtn");
+
+          if (productInfo) {
+            // This is from scraped eBay product
+            scrapeBtn.disabled = true;
+            scrapeBtn.textContent = "📥 Downloading...";
+          } else {
+            // This is manual download
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = "📥 Downloading...";
+          }
+
+          // Show image preview immediately
+          showImagePreview(imageUrls);
+
+          try {
+            fetch("/download", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                urls: imageUrls,
+                product_info: productInfo || {},
+              }),
+            })
+              .then((response) => {
+                if (response.ok) {
+                  return response.json();
+                } else {
+                  throw new Error(
+                    `HTTP ${response.status}: ${response.statusText}`
+                  );
+                }
+              })
+              .then((data) => {
+                currentJobId = data.job_id;
+                showStatus();
+                startStatusPolling();
+
+                // Show success message with cleared count if available
+                let successMsg = `Started downloading ${imageUrls.length} images`;
+                if (
+                  data.cleared_existing_count &&
+                  data.cleared_existing_count > 0
+                ) {
+                  successMsg += ` (cleared ${data.cleared_existing_count} existing images)`;
+                }
+                showSuccess(successMsg);
+
+                // Reset buttons
+                if (productInfo) {
+                  scrapeBtn.disabled = false;
+                  scrapeBtn.textContent = "🔍 Scrape eBay Product";
+                } else {
+                  downloadBtn.disabled = false;
+                  downloadBtn.textContent = "📥 Download Manual Images";
+                }
+              })
+              .catch((error) => {
+                showError("Network error: " + error.message);
+                // Reset buttons
+                if (productInfo) {
+                  scrapeBtn.disabled = false;
+                  scrapeBtn.textContent = "🔍 Scrape eBay Product";
+                } else {
+                  downloadBtn.disabled = false;
+                  downloadBtn.textContent = "📥 Download Manual Images";
+                }
+              });
+          } catch (error) {
+            showError("Error starting download: " + error.message);
+            // Reset buttons
+            if (productInfo) {
+              scrapeBtn.disabled = false;
+              scrapeBtn.textContent = "🔍 Scrape eBay Product";
+            } else {
+              downloadBtn.disabled = false;
+              downloadBtn.textContent = "📥 Download Manual Images";
+            }
+          }
+        } catch (error) {
+          console.error("Error in startDownload function:", error);
+          showError("Error in download function: " + error.message);
+        }
+      }
+
+      function showImagePreview(imageUrls) {
+        try {
+          // Validate input parameters
+          if (!imageUrls || !Array.isArray(imageUrls)) {
+            throw new Error("Invalid imageUrls parameter. Expected an array.");
+          }
+
+          if (imageUrls.length === 0) {
+            throw new Error("No image URLs provided.");
+          }
+
+          const previewSection = document.getElementById("imagePreviewSection");
+          const previewGrid = document.getElementById("previewGrid");
+
+          if (!previewSection || !previewGrid) {
+            throw new Error("Required preview elements not found.");
+          }
+
+          // Clear previous preview
+          previewGrid.innerHTML = "";
+
+          // Create preview items for each image
+          imageUrls.forEach((url, index) => {
+            const previewItem = document.createElement("div");
+            previewItem.className = "preview-item";
+            previewItem.dataset.imageIndex = index;
+
+            // Extract filename from URL
+            const filename =
+              url.split("/").pop().split("?")[0] || `Image ${index + 1}`;
+
+            previewItem.innerHTML = `
+                    <img src="${url}" alt="${filename}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNSAyNUMyNy43NjE0IDI1IDMwIDIyLjc2MTQgMzAgMjBDMzAgMTcuMjM4NiAyNy43NjE0IDE1IDI1IDE1QzIyLjIzODYgMTUgMjAgMTcuMjM4NiAyMCAyMEMyMCAyMi43NjE0IDIyLjIzODYgMjUgMjUgMjVaIiBmaWxsPSIjQ0NDIi8+Cjwvc3ZnPgo='">
+                    <div class="image-name">${filename}</div>
+                    <div class="image-status status-processing">Processing...</div>
+                    <button class="delete-btn" onclick="deleteImage(${index})">×</button>
+                `;
+
+            previewGrid.appendChild(previewItem);
+          });
+
+          // Show the preview section
+          previewSection.style.display = "block";
+        } catch (error) {
+          console.error("Error in showImagePreview function:", error);
+          showError("Error showing image preview: " + error.message);
+        }
+      }
+
+      async function deleteImage(imageIndex) {
+        try {
+          // Validate input parameters
+          if (typeof imageIndex !== "number" || imageIndex < 0) {
+            throw new Error("Invalid image index.");
+          }
+
+          if (!currentJobId) {
+            showError("No active download job found");
+            return;
+          }
+
+          if (confirm("Are you sure you want to delete this image?")) {
+            try {
+              const response = await fetch(
+                `/delete-image/${currentJobId}/${imageIndex}`,
+                {
+                  method: "DELETE",
+                }
+              );
+
+              const data = await response.json();
+
+              if (response.ok) {
+                // Remove the image from the preview
+                const previewItems = document.querySelectorAll(".preview-item");
+                const itemToRemove = Array.from(previewItems).find(
+                  (item) => item.dataset.imageIndex == imageIndex
+                );
+
+                if (itemToRemove) {
+                  itemToRemove.remove();
+                  showSuccess(
+                    `Image deleted successfully. ${data.remaining_images} images remaining.`
+                  );
+
+                  // Update the remaining preview items' indices
+                  const remainingItems =
+                    document.querySelectorAll(".preview-item");
+                  remainingItems.forEach((item, newIndex) => {
+                    item.dataset.imageIndex = newIndex;
+                    const deleteBtn = item.querySelector(".delete-btn");
+                    if (deleteBtn) {
+                      deleteBtn.onclick = () => deleteImage(newIndex);
+                    }
+                  });
+                }
+
+                // Hide preview section if no images left
+                if (data.remaining_images === 0) {
+                  document.getElementById("imagePreviewSection").style.display =
+                    "none";
+                  document.getElementById("downloadAllBtn").style.display =
+                    "none";
+                  document.getElementById("clearAllBtn").style.display = "none";
+                  document.getElementById("wordpressSection").style.display =
+                    "none";
+                }
+
+                // Update image status display
+                updateImageStatusDisplay();
+              } else {
+                showError(data.error || "Failed to delete image");
+              }
+            } catch (error) {
+              showError("Error deleting image: " + error.message);
+            }
+          }
+        } catch (error) {
+          console.error("Error in deleteImage function:", error);
+          showError("Error in delete function: " + error.message);
+        }
+      }
+
+      // Clear all images functionality
+      document
+        .getElementById("clearAllBtn")
+        .addEventListener("click", async function () {
+          if (
+            confirm(
+              "Are you sure you want to clear all images? This will remove them from both the preview and the downloads folder."
+            )
+          ) {
+            try {
+              const response = await fetch("/clear-downloads", {
+                method: "POST",
+              });
+
+              const data = await response.json();
+
+              if (response.ok) {
+                // Clear the preview
+                const previewGrid = document.getElementById("previewGrid");
+                previewGrid.innerHTML = "";
+
+                // Hide related sections
+                document.getElementById("imagePreviewSection").style.display =
+                  "none";
+                document.getElementById("downloadAllBtn").style.display =
+                  "none";
+                document.getElementById("clearAllBtn").style.display = "none";
+                document.getElementById("wordpressSection").style.display =
+                  "none";
+
+                // Reset current job
+                currentJobId = null;
+
+                showSuccess(data.message);
+
+                // Update image status display
+                updateImageStatusDisplay();
+              } else {
+                showError(data.error || "Failed to clear downloads");
+              }
+            } catch (error) {
+              showError("Error clearing downloads: " + error.message);
+            }
+          }
+        });
+
+      function updateImagePreviewStatus(imageIndex, status, message) {
+        try {
+          // Validate input parameters
+          if (typeof imageIndex !== "number" || imageIndex < 0) {
+            throw new Error("Invalid image index.");
+          }
+
+          if (typeof status !== "string" || !status) {
+            throw new Error("Invalid status parameter.");
+          }
+
+          if (typeof message !== "string") {
+            throw new Error("Invalid message parameter.");
+          }
+
+          const previewItems = document.querySelectorAll(".preview-item");
+          if (previewItems[imageIndex]) {
+            const statusElement =
+              previewItems[imageIndex].querySelector(".image-status");
+            if (statusElement) {
+              statusElement.textContent = message;
+              statusElement.className = `image-status status-${status}`;
+            }
+          }
+        } catch (error) {
+          console.error("Error in updateImagePreviewStatus function:", error);
+        }
+      }
+
+      function updateAllPreviewStatus(status, message) {
+        try {
+          // Validate input parameters
+          if (typeof status !== "string" || !status) {
+            throw new Error("Invalid status parameter.");
+          }
+
+          if (typeof message !== "string") {
+            throw new Error("Invalid message parameter.");
+          }
+
+          const previewItems = document.querySelectorAll(".preview-item");
+          previewItems.forEach((item) => {
+            const statusElement = item.querySelector(".image-status");
+            if (statusElement) {
+              statusElement.textContent = message;
+              statusElement.className = `image-status status-${status}`;
+            }
+          });
+        } catch (error) {
+          console.error("Error in updateAllPreviewStatus function:", error);
+        }
+      }
+
+      function showDownloadButtons() {
+        try {
+          // Validate that currentJobId exists
+          if (!currentJobId) {
+            throw new Error("No active download job found.");
+          }
+
+          // Add additional validation for currentJobId format
+          if (typeof currentJobId !== "string" || currentJobId.trim() === "") {
+            throw new Error("Invalid job ID format.");
+          }
+
+          const downloadButtons = document.getElementById("downloadButtons");
+          const downloadAllBtn = document.getElementById("downloadAllBtn");
+
+          if (!downloadButtons || !downloadAllBtn) {
+            throw new Error("Required download elements not found.");
+          }
+
+          // Clear existing buttons
+          downloadButtons.innerHTML = "";
+
+          // Add loading state
+          const statusText = document.getElementById("statusText");
+          if (statusText) {
+            statusText.textContent = "Loading download information...";
+          }
+
+          // Get the current status to know how many images were processed
+          fetch(`/status/${currentJobId}`)
+            .then((response) => {
+              // Add response validation
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              return response.json();
+            })
+            .then((status) => {
+              // Validate status data
+              if (!status || typeof status !== "object") {
+                throw new Error("Invalid status response format");
+              }
+
+              if (
+                typeof status.completed !== "number" ||
+                status.completed < 0
+              ) {
+                throw new Error("Invalid completion count in status");
+              }
+
+              console.log("Status received:", status);
+
+              // Create individual download buttons for each completed image
+              for (let i = 0; i < status.completed; i++) {
+                const button = document.createElement("button");
+                button.className = "download-btn";
+                button.textContent = `Download Image ${i + 1}`;
+                button.onclick = function () {
+                  try {
+                    window.location.href = `/download-image/${currentJobId}/${i}`;
+                  } catch (error) {
+                    console.error("Error navigating to download:", error);
+                    showError("Error starting download: " + error.message);
+                  }
+                };
+                downloadButtons.appendChild(button);
+              }
+
+              // Show download all button if there are completed images
+              if (status.completed > 0) {
+                downloadAllBtn.style.display = "inline-block";
+                // Also show clear all button
+                const clearAllBtn = document.getElementById("clearAllBtn");
+                if (clearAllBtn) {
+                  clearAllBtn.style.display = "inline-block";
+                }
+              }
+
+              if (statusText) {
+                statusText.textContent = "Download completed!";
+              }
+
+              // Update all preview items to completed status
+              try {
+                updateAllPreviewStatus("success", "Completed");
+              } catch (error) {
+                console.error("Error updating preview status:", error);
+                // Don't fail the entire function for this
+              }
+
+              // Show WordPress section
+              const wordpressSection =
+                document.getElementById("wordpressSection");
+              if (wordpressSection) {
+                wordpressSection.style.display = "block";
+              }
+
+              // Update image status display
+              updateImageStatusDisplay();
+            })
+            .catch((error) => {
+              console.error("Error getting status:", error);
+              showError("Error retrieving download status: " + error.message);
+
+              // Reset status text on error
+              if (statusText) {
+                statusText.textContent = "Error loading download information";
+              }
+            });
+        } catch (error) {
+          console.error("Error in showDownloadButtons function:", error);
+          showError("Error showing download buttons: " + error.message);
+        }
+      }
+
+      document
+        .getElementById("downloadAllBtn")
+        .addEventListener("click", function () {
+          try {
+            if (!currentJobId) {
+              showError("No active download job found");
+              return;
+            }
+
+            if (
+              typeof currentJobId !== "string" ||
+              currentJobId.trim() === ""
+            ) {
+              showError("Invalid job ID format");
+              return;
+            }
+
+            window.location.href = `/download-all/${currentJobId}`;
+          } catch (error) {
+            console.error("Error in download all button click:", error);
+            showError("Error starting download: " + error.message);
+          }
+        });
+
+      function showError(message) {
+        try {
+          const errorDiv = document.getElementById("errorMsg");
+          const successDiv = document.getElementById("successMsg");
+
+          if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = "block";
+          }
+
+          if (successDiv) {
+            successDiv.style.display = "none";
+          }
+
+          console.error("Error:", message);
+        } catch (error) {
+          console.error("Error in showError function:", error);
+          alert("Error: " + message);
+        }
+      }
+
+      function showSuccess(message) {
+        try {
+          const successDiv = document.getElementById("successMsg");
+          const errorDiv = document.getElementById("errorMsg");
+
+          if (successDiv) {
+            successDiv.textContent = message;
+            successDiv.style.display = "block";
+          }
+
+          if (errorDiv) {
+            errorDiv.style.display = "none";
+          }
+
+          console.log("Success:", message);
+        } catch (error) {
+          console.error("Error in showSuccess function:", error);
+          alert("Success: " + message);
+        }
+      }
+
+      function showWarning(message) {
+        try {
+          const successDiv = document.getElementById("successMsg");
+          const errorDiv = document.getElementById("errorMsg");
+
+          if (successDiv) {
+            successDiv.textContent = message;
+            successDiv.style.display = "block";
+          }
+
+          if (errorDiv) {
+            errorDiv.style.display = "none";
+          }
+
+          console.warn("Warning:", message);
+        } catch (error) {
+          console.error("Error in showWarning function:", error);
+          alert("Warning: " + message);
+        }
+      }
+
+      // WordPress Integration Functions
+
+      // Product search functionality
+      let searchTimeout = null;
+      let selectedProduct = null;
+
+      document
+        .getElementById("productTitleInput")
+        .addEventListener("input", function () {
+          const searchTerm = this.value.trim();
+
+          // Clear previous timeout
+          if (searchTimeout) {
+            clearTimeout(searchTimeout);
+          }
+
+          // Hide search results if input is empty
+          if (searchTerm.length === 0) {
+            document.getElementById("searchResults").style.display = "none";
+            selectedProduct = null;
+            return;
+          }
+
+          // Set timeout to avoid too many API calls
+          searchTimeout = setTimeout(() => {
+            searchProducts(searchTerm);
+          }, 300);
+        });
+
+      async function searchProducts(searchTerm) {
+        try {
+          // Validate input parameters
+          if (!searchTerm || typeof searchTerm !== "string") {
+            throw new Error("Invalid search term provided");
+          }
+
+          const trimmedSearchTerm = searchTerm.trim();
+          if (trimmedSearchTerm.length === 0) {
+            throw new Error("Search term cannot be empty");
+          }
+
+          if (trimmedSearchTerm.length < 2) {
+            throw new Error("Search term must be at least 2 characters long");
+          }
+
+          console.log("Searching for products with term:", trimmedSearchTerm);
+
+          // Show loading state
+          const searchResults = document.getElementById("searchResults");
+          const productsList = document.getElementById("productsList");
+
+          if (searchResults && productsList) {
+            searchResults.style.display = "block";
+            productsList.innerHTML =
+              '<div style="padding: 15px; text-align: center; color: #666;">Searching...</div>';
+          }
+
+          const response = await fetch("/search-products", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              search_term: trimmedSearchTerm,
+            }),
+          });
+
+          // Validate response
+          if (!response.ok) {
+            const errorMessage =
+              response.statusText || `HTTP error! status: ${response.status}`;
+            throw new Error(`Search request failed: ${errorMessage}`);
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (parseError) {
+            console.error("Failed to parse search response:", parseError);
+            throw new Error("Invalid response format from server");
+          }
+
+          // Validate response data structure
+          if (!data || typeof data !== "object") {
+            throw new Error("Invalid response data format");
+          }
+
+          console.log("Search response received:", data);
+
+          if (
+            data.products &&
+            Array.isArray(data.products) &&
+            data.products.length > 0
+          ) {
+            displaySearchResults(data.products);
+          } else {
+            showNoProductsFound();
+          }
+        } catch (error) {
+          console.error("Search error:", error);
+
+          // Show user-friendly error message
+          const errorMessage =
+            error.message || "An unknown error occurred during search";
+          showError("Search failed: " + errorMessage);
+
+          // Show no products found as fallback
+          showNoProductsFound();
+        }
+      }
+
+      function displaySearchResults(products) {
+        try {
+          // Validate input parameters
+          if (!products || !Array.isArray(products)) {
+            throw new Error("Invalid products data provided");
+          }
+
+          if (products.length === 0) {
+            showNoProductsFound();
+            return;
+          }
+
+          const searchResults = document.getElementById("searchResults");
+          const productsList = document.getElementById("productsList");
+
+          if (!searchResults || !productsList) {
+            throw new Error("Required search result elements not found");
+          }
+
+          // Clear previous results
+          productsList.innerHTML = "";
+
+          products.forEach((product, index) => {
+            try {
+              // Validate product data
+              if (!product || typeof product !== "object") {
+                console.warn("Invalid product data at index", index, product);
+                return; // Skip invalid products
+              }
+
+              const productDiv = document.createElement("div");
+              productDiv.className = "product-item";
+
+              // Safely extract product properties with fallbacks
+              const productName = product.name || "Unnamed Product";
+              const productSku = product.sku || "N/A";
+              const productStatus = product.status || "Unknown";
+              const productImage =
+                product.featured_image ||
+                "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNSAyNUMyNy43NjE0IDI1IDMwIDIyLjc2MTQgMzAgMjBDMzAgMTcuMjM4NiAyNy43NjE0IDE1IDI1IDE1QzIyLjIzODYgMTUgMjAgMTcuMjM4NiAyMCAyMEMyMCAyMi43NjE0IDIyLjIzODYgMjUgMjUgMjVaIiBmaWxsPSIjQ0NDIi8+Cjwvc3ZnPgo=";
+
+              productDiv.innerHTML = `
+                    <img src="${productImage}" alt="Product Image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNSAyNUMyNy43NjE0IDI1IDMwIDIyLjc2MTQgMzAgMjBDMzAgMTcuMjM4NiAyNy43NjE0IDE1IDI1IDE1QzIyLjIzODYgMTUgMjAgMTcuMjM4NiAyMCAyMEMyMCAyMi43NjE0IDIyLjIzODYgMjUgMjUgMjVaIiBmaWxsPSIjQ0NDIi8+Cjwvc3ZnPgo='">
+                    <div>
+                        <h5>${productName}</h5>
+                        <div class="sku">SKU: ${productSku}</div>
+                        <div class="status">${productStatus}</div>
+                    </div>
+                `;
+
+              productDiv.addEventListener("click", function () {
+                try {
+                  // Remove selection from other products
+                  document
+                    .querySelectorAll(".product-item")
+                    .forEach((item) => item.classList.remove("selected"));
+
+                  // Select this product
+                  this.classList.add("selected");
+                  selectedProduct = product;
+
+                  // Fill the input with the selected product name
+                  const productTitleInput =
+                    document.getElementById("productTitleInput");
+                  if (productTitleInput) {
+                    productTitleInput.value = productName;
+                  }
+
+                  // Hide search results
+                  if (searchResults) {
+                    searchResults.style.display = "none";
+                  }
+                } catch (error) {
+                  console.error("Error handling product selection:", error);
+                  showError("Error selecting product: " + error.message);
+                }
+              });
+
+              productsList.appendChild(productDiv);
+            } catch (error) {
+              console.error("Error processing product at index", index, error);
+              // Continue with other products instead of failing completely
+            }
+          });
+
+          if (searchResults) {
+            searchResults.style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error in displaySearchResults function:", error);
+          showError("Error displaying search results: " + error.message);
+
+          // Show fallback message
+          showNoProductsFound();
+        }
+      }
+
+      function showNoProductsFound() {
+        try {
+          const searchResults = document.getElementById("searchResults");
+          const productsList = document.getElementById("productsList");
+
+          if (!searchResults || !productsList) {
+            console.warn(
+              "Required elements for showing no products found are missing"
+            );
+            return;
+          }
+
+          productsList.innerHTML =
+            '<div style="padding: 15px; text-align: center; color: #666;">No products found matching your search.</div>';
+          searchResults.style.display = "block";
+        } catch (error) {
+          console.error("Error in showNoProductsFound function:", error);
+          // Try to show error in a fallback way
+          try {
+            alert("No products found");
+          } catch (fallbackError) {
+            console.error("Even fallback error display failed:", fallbackError);
+          }
+        }
+      }
+
+      // Clear search results when clicking outside
+      document.addEventListener("click", function (event) {
+        try {
+          const searchResults = document.getElementById("searchResults");
+          const productTitleInput =
+            document.getElementById("productTitleInput");
+
+          if (!searchResults || !productTitleInput) {
+            return; // Elements not found, nothing to do
+          }
+
+          if (
+            !searchResults.contains(event.target) &&
+            event.target !== productTitleInput
+          ) {
+            searchResults.style.display = "none";
+          }
+        } catch (error) {
+          console.error("Error handling click outside search results:", error);
+          // Don't show error to user for this minor function
+        }
+      });
+
+      document
+        .getElementById("uploadToWordPressBtn")
+        .addEventListener("click", async function () {
+          const productTitle = document
+            .getElementById("productTitleInput")
+            .value.trim();
+          const productDescription = document
+            .getElementById("productDescriptionInput")
+            .value.trim();
+
+          if (!productTitle) {
+            showError("Please enter the product title to update");
+            return;
+          }
+
+          try {
+            console.log("Starting upload to WordPress by product name...");
+
+            // Get the list of downloaded images
+            const imagesResponse = await fetch("/get-downloaded-images");
+            if (!imagesResponse.ok) {
+              throw new Error("Failed to get downloaded images");
+            }
+
+            const imagesData = await imagesResponse.json();
+            if (!imagesData.images || imagesData.images.length === 0) {
+              showError(
+                "No downloaded images found. Please download images first."
+              );
+              return;
+            }
+
+            const imagePaths = imagesData.images.map((img) => img.path);
+
+            console.log("Request data:", {
+              product_title: productTitle,
+              product_description: productDescription,
+              image_paths: imagePaths,
+              image_count: imagePaths.length,
+            });
+
+            const response = await fetch("/upload-to-wordpress-by-name", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                product_title: productTitle,
+                product_description: productDescription,
+                image_paths: imagePaths,
+              }),
+            });
+
+            console.log("Response status:", response.status);
+            console.log("Response headers:", response.headers);
+
+            // Check if response is ok before trying to parse JSON
+            if (!response.ok) {
+              // Try to get error message from response
+              let errorMessage = "Upload failed";
+              try {
+                const errorData = await response.json();
+                errorMessage = errorData.error || errorMessage;
+              } catch (parseError) {
+                // If we can't parse JSON, use status text
+                errorMessage = response.statusText || errorMessage;
+              }
+              showError(errorMessage);
+              return;
+            }
+
+            // Response is ok, try to parse JSON
+            let data;
+            try {
+              // First, let's see what the response text looks like
+              const responseText = await response.text();
+              console.log("Response text:", responseText);
+
+              // Try to parse the text as JSON
+              data = JSON.parse(responseText);
+              console.log("Parsed data:", data);
+            } catch (parseError) {
+              console.error("Failed to parse response JSON:", parseError);
+              showError("Invalid response format from server");
+              return;
+            }
+
+            // Check if data has the expected structure
+            if (data && data.success && data.message) {
+              showSuccess(data.message);
+              // Hide WordPress section after successful upload
+              document.getElementById("wordpressSection").style.display =
+                "none";
+              // Clear both inputs and search results
+              document.getElementById("productTitleInput").value = "";
+              document.getElementById("productDescriptionInput").value = "";
+              document.getElementById("searchResults").style.display = "none";
+              selectedProduct = null;
+
+              // Update image status display
+              updateImageStatusDisplay();
+            } else {
+              // Handle unexpected response format
+              console.warn("Unexpected response format:", data);
+              showSuccess("Upload completed successfully");
+              // Hide WordPress section after successful upload
+              document.getElementById("wordpressSection").style.display =
+                "none";
+              // Clear both inputs and search results
+              document.getElementById("productTitleInput").value = "";
+              document.getElementById("productDescriptionInput").value = "";
+              document.getElementById("searchResults").style.display = "none";
+              selectedProduct = null;
+
+              // Update image status display
+              updateImageStatusDisplay();
+            }
+          } catch (error) {
+            console.error("Network error:", error);
+            console.error("Error type:", typeof error);
+            console.error("Error stack:", error.stack);
+            console.error("Error details:", {
+              name: error.name,
+              message: error.message,
+              cause: error.cause,
+            });
+            showError("Network error: " + error.message);
+          }
+        });
+
+      // Function to validate that all required functions are defined
+      function validateRequiredFunctions() {
+        const requiredFunctions = [
+          "showDownloadButtons",
+          "searchProducts",
+          "displaySearchResults",
+          "showNoProductsFound",
+          "updateAllPreviewStatus",
+          "updateImageStatusDisplay",
+          "showError",
+          "showSuccess",
+          "showWarning",
+        ];
+
+        const missingFunctions = [];
+
+        requiredFunctions.forEach((funcName) => {
+          if (typeof window[funcName] !== "function") {
+            missingFunctions.push(funcName);
+          }
+        });
+
+        if (missingFunctions.length > 0) {
+          console.error("Missing required functions:", missingFunctions);
+          showError(
+            "Some required functions are missing: " +
+              missingFunctions.join(", ")
+          );
+          return false;
+        }
+
+        console.log("All required functions are properly defined");
+        return true;
+      }
+
+      // Function to add additional debugging information
+      function addDebugInfo() {
+        try {
+          // Log current state
+          console.log("Current application state:", {
+            currentJobId: currentJobId,
+            selectedProduct: selectedProduct,
+            timestamp: new Date().toISOString(),
+          });
+
+          // Log DOM element availability
+          const importantElements = [
+            "downloadButtons",
+            "downloadAllBtn",
+            "clearAllBtn",
+            "statusText",
+            "wordpressSection",
+            "searchResults",
+            "productsList",
+            "productTitleInput",
+            "errorMsg",
+            "successMsg",
+          ];
+
+          const elementStatus = {};
+          importantElements.forEach((elementId) => {
+            const element = document.getElementById(elementId);
+            elementStatus[elementId] = {
+              exists: !!element,
+              display: element ? element.style.display : "N/A",
+              visible: element ? element.offsetParent !== null : false,
+            };
+          });
+
+          console.log("DOM element status:", elementStatus);
+        } catch (error) {
+          console.error("Error adding debug info:", error);
+        }
+      }
+
+      // Function to update image status display
+      async function updateImageStatusDisplay() {
+        try {
+          const imageStatusDisplay =
+            document.getElementById("imageStatusDisplay");
+          const imageCountInfo = document.getElementById("imageCountInfo");
+
+          if (!imageStatusDisplay || !imageCountInfo) {
+            console.warn("Image status display elements not found");
+            return;
+          }
+
+          const response = await fetch("/get-downloaded-images");
+          if (!response.ok) {
+            throw new Error("Failed to get downloaded images");
+          }
+
+          const data = await response.json();
+          const imageCount = data.count || 0;
+
+          if (imageCount > 0) {
+            imageCountInfo.innerHTML = `📸 <strong>${imageCount}</strong> image${
+              imageCount !== 1 ? "s" : ""
+            } ready for upload`;
+            imageStatusDisplay.style.display = "block";
+
+            // Show WordPress section if images are available
+            const wordpressSection =
+              document.getElementById("wordpressSection");
+            if (wordpressSection) {
+              wordpressSection.style.display = "block";
+            }
+          } else {
+            imageStatusDisplay.style.display = "none";
+            // Hide WordPress section if no images
+            const wordpressSection =
+              document.getElementById("wordpressSection");
+            if (wordpressSection) {
+              wordpressSection.style.display = "none";
+            }
+          }
+        } catch (error) {
+          console.error("Error updating image status display:", error);
+        }
+      }
+
+      // Function to check overall application health
+      function checkApplicationHealth() {
+        try {
+          console.log("=== Application Health Check ===");
+
+          // Check global variables
+          const globalVars = {
+            currentJobId: currentJobId,
+            selectedProduct: selectedProduct,
+            timestamp: new Date().toISOString(),
+          };
+          console.log("Global variables:", globalVars);
+
+          // Check required functions
+          const functionCheck = validateRequiredFunctions();
+          console.log(
+            "Function validation:",
+            functionCheck ? "PASSED" : "FAILED"
+          );
+
+          // Check DOM elements
+          addDebugInfo();
+
+          // Check browser capabilities
+          const browserInfo = {
+            userAgent: navigator.userAgent,
+            cookieEnabled: navigator.cookieEnabled,
+            onLine: navigator.onLine,
+            language: navigator.language,
+            platform: navigator.platform,
+          };
+          console.log("Browser info:", browserInfo);
+
+          // Check console methods
+          const consoleMethods = ["log", "error", "warn", "info"];
+          const consoleCheck = {};
+          consoleMethods.forEach((method) => {
+            consoleCheck[method] = typeof console[method] === "function";
+          });
+          console.log("Console methods available:", consoleCheck);
+
+          console.log("=== Health Check Complete ===");
+
+          return functionCheck;
+        } catch (error) {
+          console.error("Error during health check:", error);
+          return false;
+        }
+      }
+
+      // Add health check to window object for debugging
+      window.checkApplicationHealth = checkApplicationHealth;
+      window.validateRequiredFunctions = validateRequiredFunctions;
+      window.addDebugInfo = addDebugInfo;
+      window.updateImageStatusDisplay = updateImageStatusDisplay;
+
+      // Add event listener for refresh images button
+      document.addEventListener("DOMContentLoaded", function () {
+        const refreshImagesBtn = document.getElementById("refreshImagesBtn");
+        if (refreshImagesBtn) {
+          refreshImagesBtn.addEventListener("click", function () {
+            updateImageStatusDisplay();
+          });
+        }
+      });
+
+      // Clear debug files
+      document
+        .getElementById("clearDebugBtn")
+        .addEventListener("click", async function () {
+          try {
+            const response = await fetch("/clear-debug", {
+              method: "POST",
+            });
+            const data = await response.json();
+
+            if (data.success) {
+              showSuccess("Debug files cleared successfully");
+              document.getElementById("debugOutput").innerHTML = "";
+            } else {
+              showError("Failed to clear debug files: " + data.error);
+            }
+          } catch (error) {
+            showError("Error clearing debug files: " + error.message);
+          }
+        });
+
+      // Cleanup Chrome drivers
+      document
+        .getElementById("cleanupChromeBtn")
+        .addEventListener("click", async function () {
+          try {
+            this.disabled = true;
+            this.textContent = "🧹 Cleaning...";
+
+            const response = await fetch("/cleanup-chrome", {
+              method: "POST",
+            });
+            const data = await response.json();
+
+            if (data.success) {
+              showSuccess("Chrome drivers cleaned up successfully");
+            } else {
+              showError("Failed to cleanup Chrome drivers: " + data.error);
+            }
+          } catch (error) {
+            showError("Error cleaning up Chrome drivers: " + error.message);
+          } finally {
+            this.disabled = false;
+            this.textContent = "🧹 Cleanup Chrome";
+          }
+        });
+
+      // Chrome driver version check and update mechanism
+      async function checkChromeDriverVersion() {
+        try {
+          const response = await fetch("/check-chromedriver-version", {
+            method: "GET",
+          });
+          const data = await response.json();
+
+          if (data.success) {
+            const versionInfo = data.version_info;
+            const statusElement = document.getElementById("chromeDriverStatus");
+
+            if (statusElement) {
+              statusElement.innerHTML = `
+                <div class="version-info">
+                  <strong>ChromeDriver Version:</strong> ${
+                    versionInfo.chromedriver_version || "Unknown"
+                  }<br>
+                  <strong>Chrome Browser Version:</strong> ${
+                    versionInfo.chrome_version || "Unknown"
+                  }<br>
+                  <strong>Status:</strong> 
+                  <span class="${
+                    versionInfo.compatible ? "text-success" : "text-warning"
+                  }">
+                    ${
+                      versionInfo.compatible
+                        ? "✅ Compatible"
+                        : "⚠️ Version Mismatch"
+                    }
+                  </span>
+                </div>
+              `;
+            }
+
+            // Show update button if versions don't match
+            const updateBtn = document.getElementById("updateChromeDriverBtn");
+            if (updateBtn) {
+              updateBtn.style.display = versionInfo.compatible
+                ? "none"
+                : "block";
+            }
+          } else {
+            showError("Failed to check ChromeDriver version: " + data.error);
+          }
+        } catch (error) {
+          showError("Error checking ChromeDriver version: " + error.message);
+        }
+      }
+
+      // Update ChromeDriver
+      async function updateChromeDriver() {
+        try {
+          const updateBtn = document.getElementById("updateChromeDriverBtn");
+          updateBtn.disabled = true;
+          updateBtn.textContent = "🔄 Updating...";
+
+          const response = await fetch("/update-chromedriver", {
+            method: "POST",
+          });
+          const data = await response.json();
+
+          if (data.success) {
+            showSuccess("ChromeDriver updated successfully");
+            // Recheck version after update
+            setTimeout(() => {
+              checkChromeDriverVersion();
+            }, 1000);
+          } else {
+            showError("Failed to update ChromeDriver: " + data.error);
+          }
+        } catch (error) {
+          showError("Error updating ChromeDriver: " + error.message);
+        } finally {
+          const updateBtn = document.getElementById("updateChromeDriverBtn");
+          updateBtn.disabled = false;
+          updateBtn.textContent = "🔄 Update ChromeDriver";
+        }
+      }
+
+      // Add event listener for ChromeDriver update button
+      document.addEventListener("DOMContentLoaded", function () {
+        const updateChromeDriverBtn = document.getElementById(
+          "updateChromeDriverBtn"
+        );
+        if (updateChromeDriverBtn) {
+          updateChromeDriverBtn.addEventListener("click", updateChromeDriver);
+        }
+      });
+
+      // Call validation and debug functions when page loads
+      document.addEventListener("DOMContentLoaded", function () {
+        try {
+          console.log("Page loaded, validating functions...");
+
+          // Wait a bit for all scripts to load
+          setTimeout(() => {
+            validateRequiredFunctions();
+            addDebugInfo();
+            // Update image status display on page load
+            updateImageStatusDisplay();
+            // Check ChromeDriver version on page load
+            checkChromeDriverVersion();
+          }, 100);
+        } catch (error) {
+          console.error("Error during page load validation:", error);
+        }
+      });
+    </script>
+  </body>
+</html>
